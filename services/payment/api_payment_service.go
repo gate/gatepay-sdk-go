@@ -9,6 +9,13 @@ import (
 	"strconv"
 )
 
+const (
+	// Header常量定义
+	HEADER_GATE_MERCHANT_ID           = "X-Gate-Merchant-Id"             // 商户ID Header
+	HEADER_GATE_CLIENT_ID             = "X-Gate-Client-Id"               // 客户端ID Header
+	HEADER_GATE_CERTIFICATE_CLIENT_ID = "X-GatePay-Certificate-ClientId" // 证书客户端ID Header
+)
+
 type PayApiService services.Service
 
 // /v1/pay/order/query
@@ -367,4 +374,161 @@ func (a *PayApiService) QueryOrderV2(ctx context.Context, req QueryOrderReqV2) (
 
 	return resp, result, nil
 
+}
+
+// /v1/pay/verify X402验证接口
+func (a *PayApiService) X402Verify(ctx context.Context, req X402VerifyRequest) (resp *X402VerifyResponse, result *core.APIResult, err error) {
+	var (
+		localVarHTTPMethod   = nethttp.MethodPost
+		localVarPostBody     interface{}
+		localVarQueryParams  neturl.Values
+		localVarHeaderParams = nethttp.Header{}
+	)
+
+	localVarPath := core.DefaultEndpoint + "/open/v1/pay/verify"
+	localVarPostBody = req
+	localVarHTTPContentTypes := core.ApplicationJSON
+
+	// set用户设置的Header
+	for k, v := range req.GetHeaders() {
+		localVarHeaderParams.Set(k, v)
+	}
+	// 设置商户ID和客户端ID到Header
+	if req.MerchantId != 0 {
+		localVarHeaderParams.Set(HEADER_GATE_MERCHANT_ID, strconv.FormatInt(req.MerchantId, 10))
+	}
+	if req.ClientId != "" {
+		localVarHeaderParams.Set(HEADER_GATE_CLIENT_ID, req.ClientId)
+	}
+
+	result, err = a.Client.Request(ctx, localVarHTTPMethod, localVarPath, localVarHeaderParams, localVarQueryParams, localVarPostBody, localVarHTTPContentTypes)
+	if err != nil {
+		return nil, result, err
+	}
+
+	resp = &X402VerifyResponse{}
+	err = core.UnMarshalResponse(result.Response, resp)
+	if err != nil {
+		return nil, result, err
+	}
+	return resp, result, nil
+}
+
+// /v1/pay/settle X402结算接口
+func (a *PayApiService) X402Settle(ctx context.Context, req X402SettleRequest) (resp *X402SettleResponse, result *core.APIResult, err error) {
+	var (
+		localVarHTTPMethod   = nethttp.MethodPost
+		localVarPostBody     interface{}
+		localVarQueryParams  neturl.Values
+		localVarHeaderParams = nethttp.Header{}
+	)
+
+	localVarPath := core.DefaultEndpoint + "/open/v1/pay/settle"
+	localVarPostBody = req
+	localVarHTTPContentTypes := core.ApplicationJSON
+
+	// set用户设置的Header
+	for k, v := range req.GetHeaders() {
+		localVarHeaderParams.Set(k, v)
+	}
+	// 设置商户ID和客户端ID到Header
+	if req.MerchantId != 0 {
+		localVarHeaderParams.Set(HEADER_GATE_MERCHANT_ID, strconv.FormatInt(req.MerchantId, 10))
+	}
+	if req.ClientId != "" {
+		localVarHeaderParams.Set(HEADER_GATE_CLIENT_ID, req.ClientId)
+	}
+
+	result, err = a.Client.Request(ctx, localVarHTTPMethod, localVarPath, localVarHeaderParams, localVarQueryParams, localVarPostBody, localVarHTTPContentTypes)
+	if err != nil {
+		return nil, result, err
+	}
+
+	resp = &X402SettleResponse{}
+	err = core.UnMarshalResponse(result.Response, resp)
+	if err != nil {
+		return nil, result, err
+	}
+	return resp, result, nil
+}
+
+// /v1/pay/ai/address/create AI地址创建接口
+func (a *PayApiService) CreateAiAddressOrder(ctx context.Context, req AiAddressCreateRequest) (resp *AiAddressCreateResponse, result *core.APIResult, err error) {
+	var (
+		localVarHTTPMethod   = nethttp.MethodPost
+		localVarPostBody     interface{}
+		localVarQueryParams  neturl.Values
+		localVarHeaderParams = nethttp.Header{}
+	)
+
+	localVarPath := core.DefaultEndpoint + "/open/v1/pay/ai/address/create"
+	localVarPostBody = req
+	localVarHTTPContentTypes := core.ApplicationJSON
+
+	// set用户设置的Header
+	for k, v := range req.GetHeaders() {
+		localVarHeaderParams.Set(k, v)
+	}
+	// 设置商户ID和客户端ID到Header
+	if req.MerchantId != 0 {
+		localVarHeaderParams.Set(HEADER_GATE_MERCHANT_ID, strconv.FormatInt(req.MerchantId, 10))
+	}
+	if req.ClientId != "" {
+		localVarHeaderParams.Set(HEADER_GATE_CLIENT_ID, req.ClientId)
+	}
+
+	result, err = a.Client.Request(ctx, localVarHTTPMethod, localVarPath, localVarHeaderParams, localVarQueryParams, localVarPostBody, localVarHTTPContentTypes)
+	if err != nil {
+		return nil, result, err
+	}
+
+	resp = &AiAddressCreateResponse{}
+	err = core.UnMarshalResponse(result.Response, resp)
+	if err != nil {
+		return nil, result, err
+	}
+	return resp, result, nil
+}
+
+// /v1/pay/ai/queryAmount 查询支付金额接口
+func (a *PayApiService) QueryAiPaymentAmount(ctx context.Context, req AiPaymentAmountQueryRequest) (resp *AiPaymentAmountQueryResponse, result *core.APIResult, err error) {
+	var (
+		localVarHTTPMethod   = nethttp.MethodGet
+		localVarPostBody     interface{}
+		localVarQueryParams  neturl.Values
+		localVarHeaderParams = nethttp.Header{}
+	)
+
+	localVarPath := core.DefaultEndpoint + "/open/v1/pay/ai/queryAmount"
+	localVarQueryParams = neturl.Values{}
+
+	// 设置查询参数
+	if req.FromAddress != "" {
+		localVarQueryParams.Add("fromAddress", req.FromAddress)
+	}
+	localVarQueryParams.Add("pageNum", strconv.Itoa(req.PageNum))
+	localVarQueryParams.Add("pageSize", strconv.Itoa(req.PageSize))
+
+	localVarHTTPContentTypes := core.ApplicationJSON
+
+	// set用户设置的Header
+	for k, v := range req.GetHeaders() {
+		localVarHeaderParams.Set(k, v)
+	}
+	// 设置商户ID到Header
+	if req.MerchantId != "" {
+		localVarHeaderParams.Set(HEADER_GATE_MERCHANT_ID, req.MerchantId)
+	}
+
+	result, err = a.Client.Request(ctx, localVarHTTPMethod, localVarPath, localVarHeaderParams, localVarQueryParams, localVarPostBody, localVarHTTPContentTypes)
+	if err != nil {
+		return nil, result, err
+	}
+
+	resp = &AiPaymentAmountQueryResponse{}
+	err = core.UnMarshalResponse(result.Response, resp)
+	if err != nil {
+		return nil, result, err
+	}
+	return resp, result, nil
 }

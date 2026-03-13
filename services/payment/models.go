@@ -414,3 +414,210 @@ type WhiteBrandInfo struct {
 	// 白牌支持的支付方式
 	PayWays []string `json:"payWays"`
 }
+
+// ==================== X402 相关结构体 ====================
+
+// X402VerifyRequest X402验证请求
+type X402VerifyRequest struct {
+	common.BaseRequest
+
+	MerchantId          int64                `json:"-"`                   // 商户ID（通过Header传递）
+	ClientId            string               `json:"-"`                   // 客户端ID（通过Header传递）
+	MerchantTradeNo     string               `json:"merchantTradeNo"`     // 商户订单号（必传）
+	PrepayId            string               `json:"prepayId,omitempty"`  // 预支付ID（后期必传）
+	PaymentPayload      *PaymentPayload      `json:"paymentPayload"`      // 支付负载
+	PaymentRequirements *PaymentRequirements `json:"paymentRequirements"` // 支付要求
+}
+
+// X402SettleRequest X402结算请求
+type X402SettleRequest struct {
+	common.BaseRequest
+
+	MerchantId          int64                `json:"-"`                   // 商户ID（通过Header传递）
+	ClientId            string               `json:"-"`                   // 客户端ID（通过Header传递）
+	MerchantTradeNo     string               `json:"merchantTradeNo"`     // 商户订单号（必传）
+	PrepayId            string               `json:"prepayId,omitempty"`  // 预支付ID（后期必传）
+	PaymentPayload      *PaymentPayload      `json:"paymentPayload"`      // 支付负载
+	PaymentRequirements *PaymentRequirements `json:"paymentRequirements"` // 支付要求
+}
+
+// X402VerifyResponse X402验证响应
+type X402VerifyResponse struct {
+	IsValid       bool   `json:"isValid"`       // 是否有效
+	Payer         string `json:"payer"`         // 支付者
+	InvalidReason string `json:"invalidReason"` // 无效原因
+}
+
+// X402SettleResponse X402结算响应
+type X402SettleResponse struct {
+	Success     bool   `json:"success"`     // 是否成功
+	Transaction string `json:"transaction"` // 交易哈希
+	Payer       string `json:"payer"`       // 支付者
+	ErrorReason string `json:"errorReason"` // 错误原因
+	Network     string `json:"network"`     // 网络
+}
+
+// PaymentPayload 支付负载
+type PaymentPayload struct {
+	Accepted *AcceptedPayload `json:"accepted"` // 接受的支付方式
+	Payload  *PayloadDetail   `json:"payload"`  // 负载详情
+}
+
+// AcceptedPayload 接受的支付方式
+type AcceptedPayload struct {
+	Network string `json:"network"` // 网络
+}
+
+// PayloadDetail 负载详情
+type PayloadDetail struct {
+	Authorization *Authorization `json:"authorization"` // 授权信息
+}
+
+// Authorization 授权信息
+type Authorization struct {
+	To    string `json:"to"`    // 收款地址
+	Value string `json:"value"` // 金额
+}
+
+// PaymentRequirements 支付要求
+type PaymentRequirements struct {
+	Network           string `json:"network"`           // 网络
+	Amount            string `json:"amount"`            // 金额
+	Asset             string `json:"asset"`             // 资产
+	PayTo             string `json:"payTo"`             // 支付给
+	MaxAmountRequired string `json:"maxAmountRequired"` // 最大所需金额
+}
+
+// ==================== AI地址创建相关结构体 ====================
+
+// AiAddressCreateRequest AI地址创建请求
+// 对应Java中的 ReceiptCreateOrderReq
+type AiAddressCreateRequest struct {
+	common.BaseRequest
+
+	// Header参数（不参与JSON序列化）
+	MerchantId int64  `json:"-"` // 商户ID（通过Header传递）
+	ClientId   string `json:"-"` // 客户端ID（通过Header传递）
+
+	// 订单基本信息
+	MerchantTradeNo string          `json:"merchantTradeNo"` // 商户订单号
+	Currency        string          `json:"currency"`        // 订单币种
+	OrderAmount     decimal.Decimal `json:"orderAmount"`     // 订单金额
+	OrderExpireTime int64           `json:"orderExpireTime"` // 订单过期时间（毫秒时间戳）
+
+	// 支付相关
+	PayCurrency    string          `json:"payCurrency,omitempty"`    // 支付币种
+	PayAmount      decimal.Decimal `json:"payAmount,omitempty"`      // 支付金额
+	ActualCurrency string          `json:"actualCurrency,omitempty"` // 实际结算币种
+
+	// 用户承担手续费
+	SurchargeAmount     decimal.Decimal `json:"surchargeAmount,omitempty"`     // 用户承担手续费金额
+	SurchargeFiatAmount decimal.Decimal `json:"surchargeFiatAmount,omitempty"` // 用户承担手续费法币金额
+
+	// 法币相关
+	FiatCurrency string          `json:"fiatCurrency,omitempty"` // 法币币种
+	FiatAmount   decimal.Decimal `json:"fiatAmount,omitempty"`   // 法币金额
+	FiatChanged  bool            `json:"fiatChanged,omitempty"`  // 法币是否变更
+
+	// 地址支付相关
+	ToleranceAmount decimal.Decimal `json:"toleranceAmount,omitempty"` // 容差金额
+	Chain           string          `json:"chain"`                     // 链
+	Address         string          `json:"address,omitempty"`         // 地址
+	FullCurrType    string          `json:"fullCurrType"`              // 完整币种类型（如 USDT_ETH）
+
+	// 环境信息
+	Env *EnvRequest `json:"env,omitempty"` // 环境信息
+
+	// 商品信息
+	Goods *GoodsRequest `json:"goods,omitempty"` // 商品信息
+
+	// URL相关
+	ReturnUrl string `json:"returnUrl,omitempty"` // 返回URL
+	CancelUrl string `json:"cancelUrl,omitempty"` // 取消URL
+
+	// 其他参数
+	MerchantUserId int64  `json:"merchantUserId,omitempty"` // 商户系统用户ID
+	ChannelType    string `json:"channelType,omitempty"`    // 渠道类型
+	ChannelId      string `json:"channelId,omitempty"`      // 渠道ID
+	PayType        string `json:"payType,omitempty"`        // 支付类型
+	SourceType     string `json:"sourceType,omitempty"`     // 来源类型
+	OrderType      string `json:"orderType,omitempty"`      // 订单类型
+}
+
+// AiAddressCreateResponse AI地址创建响应
+// 对应Java中的 AiX402ReceiptCreateAddressOrderRes
+type AiAddressCreateResponse struct {
+	Code    string                       `json:"code"`           // 响应码
+	Message string                       `json:"message"`        // 响应消息
+	Data    *AiAddressCreateResponseData `json:"data,omitempty"` // 响应数据
+}
+
+// AiAddressCreateResponseData 响应数据
+type AiAddressCreateResponseData struct {
+	Scheme            string     `json:"scheme"`            // scheme
+	Network           string     `json:"network"`           // 网络
+	Asset             string     `json:"asset"`             // 资产
+	PayTo             string     `json:"payTo"`             // 支付地址
+	MaxTimeoutSeconds int64      `json:"maxTimeoutSeconds"` // 最大超时时间（秒）
+	PrepayId          string     `json:"prepayId"`          // 预支付ID
+	ExpireTime        int64      `json:"expireTime"`        // 过期时间
+	Chain             *ChainInfo `json:"chain"`             // 链信息
+}
+
+// ChainInfo 链信息
+type ChainInfo struct {
+	Chain        string `json:"chain"`        // 链
+	Address      string `json:"address"`      // 地址
+	FullCurrType string `json:"fullCurrType"` // 完整币种类型
+}
+
+func NewChainInfo(chain, address, fullCurrType string) *ChainInfo {
+	return &ChainInfo{
+		Chain:        chain,
+		Address:      address,
+		FullCurrType: fullCurrType,
+	}
+}
+
+// ==================== AI支付金额查询相关结构体 ====================
+
+// AiPaymentAmountQueryRequest AI支付金额查询请求
+type AiPaymentAmountQueryRequest struct {
+	common.BaseRequest
+
+	MerchantId  string `json:"-"`                     // 商户ID（通过Header传递）
+	FromAddress string `json:"fromAddress,omitempty"` // 来源地址（选填）
+	PageNum     int    `json:"pageNum,omitempty"`     // 页码，默认1
+	PageSize    int    `json:"pageSize,omitempty"`    // 每页大小，默认10
+}
+
+// AiPaymentAmountQueryResponse AI支付金额查询响应
+type AiPaymentAmountQueryResponse struct {
+	Status       string                     `json:"status"`         // 状态 SUCCESS/FAIL
+	Code         string                     `json:"code"`           // 错误码，成功时为"000000"
+	ErrorMessage string                     `json:"errorMessage"`   // 错误信息
+	Data         *AiPageResult[PaymentInfo] `json:"data,omitempty"` // 分页数据
+}
+
+// AiPageResult 分页结果
+// 对应Java中的 AiPageResult<T>
+type AiPageResult[T any] struct {
+	Records  []T   `json:"records"`  // 数据记录列表
+	Total    int64 `json:"total"`    // 总记录数
+	PageNum  int   `json:"pageNum"`  // 当前页码
+	PageSize int   `json:"pageSize"` // 每页大小
+	Pages    int   `json:"pages"`    // 总页数
+}
+
+// PaymentInfo 支付信息
+// 对应Java中的 PaymentInfoDTO
+type PaymentInfo struct {
+	PayTime      int64  `json:"payTime"`      // 支付时间（时间戳）
+	Amount       string `json:"amount"`       // 金额
+	Currency     string `json:"currency"`     // 币种
+	Chain        string `json:"chain"`        // 链
+	OrderId      string `json:"orderId"`      // 订单ID
+	MerchantId   int64  `json:"merchantId"`   // 商户ID
+	TxHash       string `json:"txHash"`       // 交易哈希
+	FullCurrType string `json:"fullCurrType"` // 完整币种类型
+}

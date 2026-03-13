@@ -57,8 +57,8 @@ type X402Resource struct {
 	MimeType    string `json:"mimeType"`
 }
 
-// X402Result X402最终结果
-type X402Result struct {
+// X402HeaderContent X402最终结果
+type X402HeaderContent struct {
 	X402Version int          `json:"x402Version"`
 	Payload     X402Payload  `json:"payload"`
 	Accepted    X402Accepted `json:"accepted"`
@@ -88,7 +88,7 @@ func NewX402Converter() *X402Converter {
 func (c *X402Converter) ConvertFromAiAddressCreateResponse(
 	resp *AiAddressCreateResponse,
 	opts X402ConvertOptions,
-) (*X402Result, error) {
+) (*X402HeaderContent, error) {
 	if resp == nil || resp.Data == nil {
 		return nil, fmt.Errorf("响应数据为空")
 	}
@@ -156,7 +156,7 @@ func (c *X402Converter) ConvertFromAiAddressCreateResponse(
 	}
 
 	// 构建最终结果
-	result := &X402Result{
+	result := &X402HeaderContent{
 		X402Version: 2,
 		Payload: X402Payload{
 			Authorization: auth,
